@@ -18,7 +18,6 @@
       gap: 20px;
     }
 
-    /* 一番上：白色の長細い円（ナビゲーションバー） */
     .white-top-pill {
       width: 100%;
       max-width: 960px;
@@ -46,7 +45,6 @@
     .nav-link:hover { background-color: #eeeeee; color: #000000; }
     .nav-link.active { background-color: #050505; color: #ffffff; }
 
-    /* 下部：大きな楕円メインエリア */
     .main-oval-area {
       width: 100%;
       max-width: 960px;
@@ -61,7 +59,6 @@
       overflow: hidden;
     }
 
-    /* 掲示板ヘッダー（スレッドタイトル＆更新ボタン） */
     .bbs-header {
       display: flex;
       justify-content: space-between;
@@ -71,17 +68,9 @@
       margin-bottom: 16px;
       gap: 12px;
     }
-    .bbs-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-    .bbs-count {
-      font-size: 0.85rem;
-      color: #999999;
-      margin-left: 8px;
-      font-weight: normal;
-    }
+    .bbs-title { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
+    .bbs-count { font-size: 0.85rem; color: #999999; margin-left: 8px; font-weight: normal; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
     .reload-btn {
       background: #1a1a1a;
       color: #ffffff;
@@ -92,8 +81,16 @@
       cursor: pointer;
     }
     .reload-btn:hover { background: #333333; }
+    .clear-all-btn {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #ef4444;
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
 
-    /* レス一覧エリア */
     .thread-list {
       flex: 1;
       overflow-y: auto;
@@ -104,11 +101,7 @@
       margin-bottom: 16px;
     }
 
-    /* 1つ1つの書き込み（レス） */
-    .post-item {
-      border-bottom: 1px dashed #262626;
-      padding-bottom: 14px;
-    }
+    .post-item { border-bottom: 1px dashed #262626; padding-bottom: 14px; }
     .post-meta {
       font-size: 0.82rem;
       color: #aaaaaa;
@@ -118,23 +111,22 @@
       align-items: center;
       gap: 8px;
     }
-    .post-num {
-      font-weight: 800;
-      color: #ffffff;
-      cursor: pointer;
-    }
+    .post-num { font-weight: 800; color: #ffffff; cursor: pointer; }
     .post-num:hover { text-decoration: underline; }
-    .post-name {
-      font-weight: 700;
-      color: #6ee7b7; /* 掲示板らしい名前カラー */
+    .post-name { font-weight: 700; color: #6ee7b7; }
+    .post-name.admin { color: #fbbf24; }
+    .post-date, .post-id { color: #777777; font-size: 0.78rem; }
+    .del-btn {
+      background: transparent;
+      color: #f87171;
+      border: 1px solid #7f1d1d;
+      border-radius: 9999px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      margin-left: auto;
     }
-    .post-name.admin {
-      color: #fbbf24;
-    }
-    .post-date, .post-id {
-      color: #777777;
-      font-size: 0.78rem;
-    }
+    .del-btn:hover { background: #7f1d1d; color: #ffffff; }
     .post-body {
       font-size: 0.95rem;
       line-height: 1.65;
@@ -143,12 +135,8 @@
       word-break: break-word;
       padding-left: 12px;
     }
-    .anchor {
-      color: #60a5fa;
-      font-weight: bold;
-    }
+    .anchor { color: #60a5fa; font-weight: bold; }
 
-    /* 書き込みフォーム */
     .bbs-form {
       background-color: #121212;
       border: 1px solid #333333;
@@ -158,11 +146,7 @@
       flex-direction: column;
       gap: 10px;
     }
-    .bbs-form-top {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
+    .bbs-form-top { display: flex; gap: 10px; align-items: center; }
     .name-input {
       flex: 1;
       max-width: 240px;
@@ -199,9 +183,7 @@
       resize: none;
       outline: none;
     }
-    .body-textarea:focus, .name-input:focus {
-      border-color: #ffffff;
-    }
+    .body-textarea:focus, .name-input:focus { border-color: #ffffff; }
 
     @media (max-width: 640px) {
       .white-top-pill { padding: 0 10px 0 16px; height: 48px; }
@@ -228,7 +210,9 @@
         <span class="bbs-title">【雑談】みんなの掲示板スレッド</span>
         <span class="bbs-count" id="post-count">(0)</span>
       </div>
-      <button class="reload-btn" onclick="loadPosts()">↻ 新着更新</button>
+      <div class="header-actions" id="header-actions">
+        <button class="reload-btn" onclick="loadPosts()">↻ 新着更新</button>
+      </div>
     </div>
 
     <div class="thread-list" id="thread-list">
@@ -247,12 +231,22 @@
   <script>
     const threadList = document.getElementById("thread-list");
     const postCount = document.getElementById("post-count");
+    const headerActions = document.getElementById("header-actions");
     const bbsForm = document.getElementById("bbs-form");
     const bbsName = document.getElementById("bbs-name");
     const bbsBody = document.getElementById("bbs-body");
     const submitBtn = document.getElementById("submit-btn");
 
-    // HTMLエスケープ＋ >>1 のアンカーを色付けする処理
+    // 管理者キーが保存されているかチェック
+    const adminKey = localStorage.getItem("bbs_admin_key");
+    if (adminKey) {
+      const clearAllBtn = document.createElement("button");
+      clearAllBtn.className = "clear-all-btn";
+      clearAllBtn.textContent = "全消去";
+      clearAllBtn.onclick = deleteAllPosts;
+      headerActions.prepend(clearAllBtn);
+    }
+
     function formatBody(text) {
       const escaped = text
         .replace(/&/g, "&amp;")
@@ -261,13 +255,11 @@
       return escaped.replace(/(&gt;&gt;\d+)/g, '<span class="anchor">$1</span>');
     }
 
-    // レス番号をクリックしたら入力欄に >>番号 を挿入する
     function replyTo(num) {
       bbsBody.value += `>>${num}\n`;
       bbsBody.focus();
     }
 
-    // 投稿一覧をサーバーから取得して表示
     async function loadPosts() {
       try {
         const res = await fetch("/api/bbs");
@@ -276,6 +268,38 @@
       } catch (e) {
         threadList.innerHTML = '<div style="color:#f87171; text-align:center;">掲示板データの読み込みに失敗しました。</div>';
       }
+    }
+
+    // 1件削除（管理者のみ）
+    async function deletePost(index) {
+      if (!confirm(`${index + 1} 番の書き込みを削除しますか？`)) return;
+      const res = await fetch("/api/bbs", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: adminKey, index: index })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "削除に失敗しました");
+        return;
+      }
+      renderPosts(data);
+    }
+
+    // 全件削除（管理者のみ）
+    async function deleteAllPosts() {
+      if (!confirm("本当に掲示板の書き込みをすべて削除しますか？")) return;
+      const res = await fetch("/api/bbs", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: adminKey, clearAll: true })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "削除に失敗しました");
+        return;
+      }
+      renderPosts(data);
     }
 
     function renderPosts(posts) {
@@ -287,6 +311,9 @@
         const item = document.createElement("div");
         item.className = "post-item";
         const isAdmin = post.name === "管理人";
+        const delHtml = adminKey
+          ? `<button class="del-btn" onclick="deletePost(${index})">削除</button>`
+          : "";
 
         item.innerHTML = `
           <div class="post-meta">
@@ -294,6 +321,7 @@
             <span class="post-name ${isAdmin ? 'admin' : ''}">${post.name}</span>
             <span class="post-date">${post.date}</span>
             <span class="post-id">ID:${post.id}</span>
+            ${delHtml}
           </div>
           <div class="post-body">${formatBody(post.body)}</div>
         `;
@@ -303,7 +331,6 @@
       threadList.scrollTop = threadList.scrollHeight;
     }
 
-    // 新規書き込み送信
     bbsForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const body = bbsBody.value.trim();
@@ -330,7 +357,6 @@
       }
     });
 
-    // 初回読み込み
     loadPosts();
   </script>
 

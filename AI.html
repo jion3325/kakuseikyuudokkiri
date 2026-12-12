@@ -77,6 +77,17 @@
       flex-shrink: 0;
     }
     .send-btn:hover { opacity: 0.85; }
+    .clear-btn {
+      background: transparent;
+      color: #888888;
+      border: 1px solid #444444;
+      border-radius: 9999px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .clear-btn:hover { color: #ffffff; border-color: #ffffff; }
 
     /* 下部：大きな楕円メインエリア */
     .main-oval-area {
@@ -116,6 +127,7 @@
       .site-logo { font-size: 0.9rem; }
       .nav-link { padding: 6px 10px; font-size: 0.78rem; }
       .main-oval-area { border-radius: 60px; padding: 34px 24px; min-height: 420px; }
+      .nav-dots { display: none; }
     }
   </style>
 </head>
@@ -141,50 +153,93 @@
       <input type="text" class="ai-input" id="ai-input" placeholder="AIに質問する..." autocomplete="off" required />
       <button type="submit" class="send-btn">送信</button>
     </form>
+    <button type="button" class="clear-btn" id="clear-btn" title="会話履歴を消去">リセット</button>
   </header>
 
   <main class="main-oval-area">
-    <div class="chat-log" id="ai-chat-box">
-      <div class="msg ai">こんにちは！何か聞きたいことはありますか？</div>
-    </div>
+    <div class="chat-log" id="ai-chat-box"></div>
   </main>
 
   <script>
+    const STORAGE_KEY = "my_site_ai_history";
     const aiChatBox = document.getElementById("ai-chat-box");
     const aiForm = document.getElementById("ai-form");
     const aiInput = document.getElementById("ai-input");
+    const clearBtn = document.getElementById("clear-btn");
 
-    function addAiMessage(text, cls) {
+    // ブラウザに保存されている会話履歴を読み込む
+    // 形式: [{ role: "user" | "model", text: "メッセージ" }, ...]
+    let chatHistory = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    function renderMessage(text, role) {
       const div = document.createElement("div");
-      div.className = `msg ${cls}`;
+      div.className = `msg ${role === "user" ? "user" : "ai"}`;
       div.textContent = text;
       aiChatBox.appendChild(div);
       aiChatBox.scrollTop = aiChatBox.scrollHeight;
       return div;
     }
 
+    // ページを開いたときに保存済みの履歴を復元する
+    function initChat() {
+      aiChatBox.innerHTML = "";
+      if (chatHistory.length === 0) {
+        renderMessage("こんにちは！何か聞きたいことはありますか？（会話の履歴は自動保存されます）", "model");
+      } else {
+        chatHistory.forEach(item => renderMessage(item.text, item.role));
+      }
+    }
+
+    // 履歴をブラウザに保存する（直近20往復まで保持）
+    function saveHistory() {
+      if (chatHistory.length > 40) {
+        chatHistory = chatHistory.slice(-40);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory));
+    }
+
+    // リセットボタンで履歴を削除
+    clearBtn.addEventListener("click", () => {
+      if (confirm("これまでのAIとの会話履歴をリセットしますか？")) {
+        chatHistory = [];
+        localStorage.removeItem(STORAGE_KEY);
+        initChat();
+      }
+    });
+
     aiForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = aiInput.value.trim();
       if (!text) return;
 
-      addAiMessage(text, "user");
+      // ユーザーの発言を画面に追加＆履歴に保存
+      renderMessage(text, "user");
+      chatHistory.push({ role: "user", text: text });
+      saveHistory();
       aiInput.value = "";
-      const loadingDiv = addAiMessage("考え中...", "ai");
+
+      const loadingDiv = renderMessage("考え中...", "model");
 
       try {
+        // これまでの会話履歴（chatHistory）ごとサーバーへ送る
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text })
+          body: JSON.stringify({ history: chatHistory })
         });
         const data = await res.json();
         loadingDiv.textContent = data.reply;
+
+        // AIの返答も履歴に保存
+        chatHistory.push({ role: "model", text: data.reply });
+        saveHistory();
       } catch {
         loadingDiv.textContent = "通信エラーが発生しました。";
       }
       aiChatBox.scrollTop = aiChatBox.scrollHeight;
     });
+
+    initChat();
   </script>
 
 </body>

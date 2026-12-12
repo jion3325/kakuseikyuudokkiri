@@ -4,83 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ミニゲーム - My Site</title>
+  <link rel="stylesheet" href="style.css">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: #050505;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 20px;
-      gap: 20px;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    /* 一番上：白色の長細い円（ナビゲーションバー） */
-    .white-top-pill {
-      width: 100%;
-      max-width: 960px;
-      height: 54px;
-      background-color: #ffffff;
-      color: #050505;
-      border-radius: 9999px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px 0 24px;
-      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.15);
-    }
-    .site-logo { font-weight: 900; font-size: 1.05rem; letter-spacing: 0.05em; color: #050505; text-decoration: none; }
-    .nav-links { display: flex; align-items: center; gap: 4px; }
-    .nav-link {
-      text-decoration: none;
-      color: #444444;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 9999px;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    .nav-link:hover { background-color: #eeeeee; color: #000000; }
-    .nav-link.active { background-color: #050505; color: #ffffff; }
-
-    /* 下部：大きな楕円メインエリア */
-    .main-oval-area {
-      width: 100%;
-      max-width: 960px;
-      flex: 1;
-      min-height: 580px;
-      border: 2.5px solid #ffffff;
-      border-radius: 100px;
-      background-color: #0a0a0a;
-      padding: 36px 48px;
+    .game-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 16px;
-      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
     }
-
-    /* ゲーム切り替えタブ */
     .game-selector {
       display: flex;
-      gap: 8px;
-      background-color: #141414;
+      gap: 6px;
+      background-color: #f1f3f5;
       padding: 6px;
       border-radius: 9999px;
-      border: 1px solid #333333;
+      border: 1px solid #e5e7eb;
       flex-wrap: wrap;
       justify-content: center;
     }
     .g-tab {
       background: transparent;
       border: none;
-      color: #aaaaaa;
+      color: #666666;
       font-size: 0.85rem;
       font-weight: 700;
       padding: 8px 18px;
@@ -88,13 +35,12 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-    .g-tab:hover { color: #ffffff; }
+    .g-tab:hover { color: #111111; }
     .g-tab.active {
-      background-color: #ffffff;
-      color: #000000;
+      background-color: #111111;
+      color: #ffffff;
     }
 
-    /* 各ゲームのコンテナ */
     .game-panel {
       display: none;
       flex-direction: column;
@@ -114,17 +60,19 @@
       padding: 0 8px;
       font-size: 0.9rem;
       font-weight: 700;
+      color: #111111;
     }
-    .status-bar span { color: #888888; font-weight: normal; margin-right: 4px; }
+    .status-bar span { color: #777777; font-weight: normal; margin-right: 4px; }
 
+    /* ゲーム画面内は視認性重視でダークキャンバス */
     .canvas-box {
       position: relative;
       width: 100%;
       max-width: 420px;
       height: 380px;
-      border: 1.5px solid #333333;
+      border: 2px solid #111111;
       border-radius: 32px;
-      background-color: #050505;
+      background-color: #111111;
       overflow: hidden;
       cursor: pointer;
       touch-action: none;
@@ -134,7 +82,8 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(5, 5, 5, 0.82);
+      background: rgba(17, 17, 17, 0.86);
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -145,11 +94,11 @@
     }
     .overlay.hidden { display: none; }
     .overlay h2 { font-size: 1.4rem; }
-    .overlay p { font-size: 0.85rem; color: #bbbbbb; line-height: 1.6; }
+    .overlay p { font-size: 0.85rem; color: #cccccc; line-height: 1.6; }
 
-    .action-btn {
+    .game-start-btn {
       background-color: #ffffff;
-      color: #000000;
+      color: #111111;
       border: none;
       border-radius: 9999px;
       padding: 10px 26px;
@@ -157,20 +106,18 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .action-btn:hover { opacity: 0.85; }
 
-    /* オセロ専用スタイル＆ひっくり返しアニメーション */
     .diff-selector {
       display: flex;
       gap: 6px;
       align-items: center;
       font-size: 0.8rem;
-      color: #aaaaaa;
+      color: #555555;
     }
     .diff-btn {
-      background: #141414;
-      color: #aaaaaa;
-      border: 1px solid #333333;
+      background: #f1f3f5;
+      color: #555555;
+      border: 1px solid #d1d5db;
       border-radius: 9999px;
       padding: 4px 12px;
       font-size: 0.78rem;
@@ -178,9 +125,9 @@
       cursor: pointer;
     }
     .diff-btn.active {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
     }
 
     .othello-board {
@@ -189,8 +136,8 @@
       width: 340px;
       height: 340px;
       background-color: #14532d;
-      border: 3px solid #ffffff;
-      border-radius: 16px;
+      border: 3px solid #111111;
+      border-radius: 18px;
       padding: 4px;
       gap: 2px;
       perspective: 600px;
@@ -201,48 +148,31 @@
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      position: relative;
     }
     .cell:hover { background-color: #15803d; }
-
     .disc {
       width: 80%;
       height: 80%;
       border-radius: 50%;
       transition: background-color 0.15s;
     }
-    .disc.black {
-      background-color: #0a0a0a;
-      border: 1.5px solid #444444;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
-    }
-    .disc.white {
-      background-color: #ffffff;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-    }
-    .disc.flip-anim {
-      animation: flipDisc 0.42s ease-in-out;
-    }
+    .disc.black { background-color: #0a0a0a; border: 1.5px solid #444444; box-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+    .disc.white { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+    .disc.flip-anim { animation: flipDisc 0.42s ease-in-out; }
     @keyframes flipDisc {
       0% { transform: scale(1) rotateY(0deg); }
       50% { transform: scale(1.18) rotateY(90deg); }
       100% { transform: scale(1) rotateY(180deg); }
     }
-
     .valid-dot {
       width: 24%;
       height: 24%;
       border-radius: 50%;
-      background-color: rgba(255, 255, 255, 0.35);
+      background-color: rgba(255, 255, 255, 0.45);
     }
-
-    .hint-text { font-size: 0.82rem; color: #888888; text-align: center; }
+    .hint-text { font-size: 0.82rem; color: #666666; text-align: center; }
 
     @media (max-width: 640px) {
-      .white-top-pill { padding: 0 8px 0 14px; height: 48px; }
-      .site-logo { font-size: 0.85rem; }
-      .nav-link { padding: 6px 8px; font-size: 0.74rem; }
-      .main-oval-area { border-radius: 48px; padding: 28px 18px; min-height: 520px; }
       .g-tab { padding: 6px 12px; font-size: 0.78rem; }
       .othello-board { width: 300px; height: 300px; }
       .canvas-box { height: 340px; }
@@ -251,7 +181,7 @@
 </head>
 <body>
 
-  <nav class="white-top-pill">
+  <nav class="top-pill-nav">
     <a href="index.html" class="site-logo">MY SITE</a>
     <div class="nav-links">
       <a href="index.html" class="nav-link">Home</a>
@@ -261,15 +191,14 @@
     </div>
   </nav>
 
-  <main class="main-oval-area">
-    <!-- 3つのゲーム切り替えボタン -->
+  <main class="main-container game-wrap">
     <div class="game-selector">
       <button class="g-tab active" onclick="selectGame('ice')">🍦 ソフトクリーム巻き</button>
       <button class="g-tab" onclick="selectGame('othello')">⚫ オセロ</button>
       <button class="g-tab" onclick="selectGame('shooter')">🚀 シューティング</button>
     </div>
 
-    <!-- ① ソフトクリーム巻きゲーム -->
+    <!-- ① ソフトクリーム巻き -->
     <section id="panel-ice" class="game-panel active">
       <div class="status-bar">
         <div><span>高さ</span><b id="ice-height">0.00 km</b></div>
@@ -280,7 +209,7 @@
         <div class="overlay" id="ice-overlay">
           <h2 id="ice-title">🍦 ソフトクリーム巻き</h2>
           <p id="ice-desc">タイミングよくタップしてクリームを積み上げよう！<br>高く巻くほど距離が伸びて何kmも高く成長します。</p>
-          <button class="action-btn" onclick="startIceGame()">巻き始める</button>
+          <button class="game-start-btn" onclick="startIceGame()">巻き始める</button>
         </div>
       </div>
       <div class="hint-text">画面タップ / クリック / スペースキーでクリームを落とす</div>
@@ -296,15 +225,13 @@
       </div>
       <div class="status-bar">
         <div>⚫ あなた: <b id="oth-black">2</b> / ⚪ AI: <b id="oth-white">2</b></div>
-        <div id="oth-turn" style="color:#6ee7b7;">あなたの番（黒）</div>
+        <div id="oth-turn" style="color:#059669;">あなたの番（黒）</div>
       </div>
       <div class="othello-board" id="othello-board"></div>
-      <div style="display:flex; gap:12px; align-items:center;">
-        <button class="action-btn" style="padding:7px 18px; font-size:0.8rem;" onclick="initOthello()">最初からやり直す</button>
-      </div>
+      <button class="primary-btn" style="padding:7px 18px; font-size:0.8rem;" onclick="initOthello()">最初からやり直す</button>
     </section>
 
-    <!-- ③ シューティングゲーム -->
+    <!-- ③ シューティング -->
     <section id="panel-shooter" class="game-panel">
       <div class="status-bar">
         <div><span>SCORE</span><b id="sht-score">0</b> <span style="margin-left:8px;">LV</span><b id="sht-lv">1</b></div>
@@ -315,7 +242,7 @@
         <div class="overlay" id="sht-overlay">
           <h2 id="sht-title">🚀 SPACE SHOOTER</h2>
           <p id="sht-desc">敵を撃ち落とすほど難易度がアップ！<br>敵ボールを下に落とすかぶつかると残機（❤️×3）が減ります。</p>
-          <button class="action-btn" onclick="startShooter()">出撃する</button>
+          <button class="game-start-btn" onclick="startShooter()">出撃する</button>
         </div>
       </div>
       <div class="hint-text">指やマウスで左右移動（ボールを下に落とさないように撃破！）</div>
@@ -323,7 +250,6 @@
   </main>
 
   <script>
-    // --- タブ切り替え ---
     let currentTab = "ice";
     function selectGame(name) {
       currentTab = name;
@@ -334,9 +260,7 @@
       document.getElementById(`panel-${name}`).classList.add("active");
     }
 
-    // ==========================================
-    // ① ソフトクリーム巻きゲーム（なんkm行くか勝負）
-    // ==========================================
+    // ① ソフトクリーム巻き
     const iceCanvas = document.getElementById("iceCanvas");
     const iceCtx = iceCanvas.getContext("2d");
     const iceOverlay = document.getElementById("ice-overlay");
@@ -346,20 +270,12 @@
     let iceBest = Number(localStorage.getItem("game_ice_best") || 0);
     iceBestEl.textContent = iceBest.toFixed(2) + " km";
 
-    let iceRunning = false;
-    let iceLayers = [];
-    let currentLayer = null;
-    let iceDir = 1;
-    let iceSpeed = 3.2;
-    let iceKm = 0;
+    let iceRunning = false, iceLayers = [], currentLayer = null, iceDir = 1, iceSpeed = 3.2, iceKm = 0;
 
     function startIceGame() {
-      iceRunning = true;
-      iceKm = 0;
-      iceSpeed = 3.2;
+      iceRunning = true; iceKm = 0; iceSpeed = 3.2;
       iceHeightEl.textContent = "0.00 km";
       iceOverlay.classList.add("hidden");
-
       iceLayers = [{ x: 130, w: 160, y: 300, h: 24, color: "#fff8e7" }];
       spawnNextCream();
       iceLoop();
@@ -368,14 +284,7 @@
     function spawnNextCream() {
       const top = iceLayers[iceLayers.length - 1];
       const colors = ["#ffffff", "#fff1f2", "#fef9c3", "#ecfdf5"];
-      const col = colors[iceLayers.length % colors.length];
-      currentLayer = {
-        x: 10,
-        w: top.w,
-        y: top.y - 24,
-        h: 24,
-        color: col
-      };
+      currentLayer = { x: 10, w: top.w, y: top.y - 24, h: 24, color: colors[iceLayers.length % colors.length] };
       iceDir = Math.random() > 0.5 ? 1 : -1;
       if (iceDir === -1) currentLayer.x = iceCanvas.width - currentLayer.w - 10;
     }
@@ -406,15 +315,11 @@
       currentLayer.w = overlap;
       iceLayers.push(currentLayer);
 
-      const stepKm = 0.15 + (iceLayers.length * 0.08);
-      iceKm += stepKm;
+      iceKm += 0.15 + (iceLayers.length * 0.08);
       iceHeightEl.textContent = iceKm.toFixed(2) + " km";
       iceSpeed = Math.min(9.5, 3.2 + iceLayers.length * 0.22);
 
-      if (iceLayers.length > 6) {
-        iceLayers.forEach(l => l.y += 24);
-      }
-
+      if (iceLayers.length > 6) iceLayers.forEach(l => l.y += 24);
       spawnNextCream();
     }
 
@@ -427,13 +332,9 @@
       if (!iceRunning) return;
       iceCtx.clearRect(0, 0, iceCanvas.width, iceCanvas.height);
 
-      iceCtx.strokeStyle = "#1a1a1a";
-      iceCtx.lineWidth = 1;
+      iceCtx.strokeStyle = "#222222";
       for (let y = 40; y < 380; y += 48) {
-        iceCtx.beginPath();
-        iceCtx.moveTo(0, y);
-        iceCtx.lineTo(420, y);
-        iceCtx.stroke();
+        iceCtx.beginPath(); iceCtx.moveTo(0, y); iceCtx.lineTo(420, y); iceCtx.stroke();
       }
 
       const base = iceLayers[0];
@@ -456,44 +357,28 @@
 
       if (currentLayer) {
         currentLayer.x += iceSpeed * iceDir;
-        if (currentLayer.x <= 6) {
-          currentLayer.x = 6;
-          iceDir = 1;
-        } else if (currentLayer.x + currentLayer.w >= iceCanvas.width - 6) {
-          currentLayer.x = iceCanvas.width - 6 - currentLayer.w;
-          iceDir = -1;
-        }
+        if (currentLayer.x <= 6) { currentLayer.x = 6; iceDir = 1; }
+        else if (currentLayer.x + currentLayer.w >= iceCanvas.width - 6) { currentLayer.x = iceCanvas.width - 6 - currentLayer.w; iceDir = -1; }
         iceCtx.fillStyle = currentLayer.color;
         iceCtx.beginPath();
         iceCtx.roundRect(currentLayer.x, currentLayer.y, currentLayer.w, currentLayer.h, 12);
         iceCtx.fill();
       }
-
       requestAnimationFrame(iceLoop);
     }
 
-    // ==========================================
-    // ② オセロ（アニメーション ＋ 強さ選択付き）
-    // ==========================================
+    // ② オセロ
     const boardEl = document.getElementById("othello-board");
     const blackScoreEl = document.getElementById("oth-black");
     const whiteScoreEl = document.getElementById("oth-white");
     const turnEl = document.getElementById("oth-turn");
-    let board = [];
-    let isPlayerTurn = true;
-    let othelloDiff = "normal"; // easy | normal | hard
+    let board = [], isPlayerTurn = true, othelloDiff = "normal";
     const DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-
-    // 強いAI用の盤面重み付けテーブル（角が最高点、角の隣はマイナス点）
     const WEIGHTS = [
-      [100, -20,  10,   5,   5,  10, -20, 100],
-      [-20, -40,  -5,  -5,  -5,  -5, -40, -20],
-      [ 10,  -5,   5,   2,   2,   5,  -5,  10],
-      [  5,  -5,   2,   1,   1,   2,  -5,   5],
-      [  5,  -5,   2,   1,   1,   2,  -5,   5],
-      [ 10,  -5,   5,   2,   2,   5,  -5,  10],
-      [-20, -40,  -5,  -5,  -5,  -5, -40, -20],
-      [100, -20,  10,   5,   5,  10, -20, 100]
+      [100,-20,10,5,5,10,-20,100],[-20,-40,-5,-5,-5,-5,-40,-20],
+      [10,-5,5,2,2,5,-5,10],[5,-5,2,1,1,2,-5,5],
+      [5,-5,2,1,1,2,-5,5],[10,-5,5,2,2,5,-5,10],
+      [-20,-40,-5,-5,-5,-5,-40,-20],[100,-20,10,5,5,10,-20,100]
     ];
 
     function setOthelloDiff(diff) {
@@ -505,11 +390,10 @@
 
     function initOthello() {
       board = Array.from({ length: 8 }, () => Array(8).fill(0));
-      board[3][3] = 2; board[3][4] = 1;
-      board[4][3] = 1; board[4][4] = 2;
+      board[3][3] = 2; board[3][4] = 1; board[4][3] = 1; board[4][4] = 2;
       isPlayerTurn = true;
       turnEl.textContent = "あなたの番（黒）";
-      turnEl.style.color = "#6ee7b7";
+      turnEl.style.color = "#059669";
       renderOthello([]);
     }
 
@@ -518,11 +402,9 @@
       const opp = color === 1 ? 2 : 1;
       let flips = [];
       for (const [dr, dc] of DIRS) {
-        let nr = r + dr, nc = c + dc;
-        let line = [];
+        let nr = r + dr, nc = c + dc, line = [];
         while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && board[nr][nc] === opp) {
-          line.push([nr, nc]);
-          nr += dr; nc += dc;
+          line.push([nr, nc]); nr += dr; nc += dc;
         }
         if (line.length > 0 && nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && board[nr][nc] === color) {
           flips = flips.concat(line);
@@ -542,7 +424,6 @@
       return moves;
     }
 
-    // flippedCoords: ひっくり返った座標リスト（順番にアニメーションをつける）
     function renderOthello(flippedCoords = []) {
       boardEl.innerHTML = "";
       let bCount = 0, wCount = 0;
@@ -552,28 +433,20 @@
         for (let c = 0; c < 8; c++) {
           if (board[r][c] === 1) bCount++;
           if (board[r][c] === 2) wCount++;
-
           const cell = document.createElement("div");
           cell.className = "cell";
-
           const flipIdx = flippedCoords.findIndex(([fr, fc]) => fr === r && fc === c);
 
           if (board[r][c] === 1 || board[r][c] === 2) {
             const disc = document.createElement("div");
             const targetClass = board[r][c] === 1 ? "black" : "white";
-
             if (flipIdx !== -1) {
-              // ひっくり返る前は相手の色にしておき、アニメーションの途中で新しい色に変わる
               const prevClass = board[r][c] === 1 ? "white" : "black";
               disc.className = `disc ${prevClass}`;
-              const delay = flipIdx * 55;
               setTimeout(() => {
                 disc.classList.add("flip-anim");
-                setTimeout(() => {
-                  disc.classList.remove(prevClass);
-                  disc.classList.add(targetClass);
-                }, 190);
-              }, delay);
+                setTimeout(() => { disc.classList.remove(prevClass); disc.classList.add(targetClass); }, 190);
+              }, flipIdx * 55);
             } else {
               disc.className = `disc ${targetClass}`;
             }
@@ -593,83 +466,52 @@
       if (!isPlayerTurn) return;
       const flips = getFlips(r, c, 1);
       if (flips.length === 0) return;
-
       board[r][c] = 1;
       flips.forEach(([fr, fc]) => board[fr][fc] = 1);
       isPlayerTurn = false;
       renderOthello(flips);
-
-      // ひっくり返るアニメーションが終わってから次の手番へ
-      const waitTime = Math.max(450, flips.length * 60 + 250);
-      setTimeout(checkNextTurn, waitTime);
+      setTimeout(checkNextTurn, Math.max(450, flips.length * 60 + 250));
     }
 
     function chooseAiMove(aiMoves) {
-      if (othelloDiff === "easy") {
-        // 弱い：完全ランダム
-        return aiMoves[Math.floor(Math.random() * aiMoves.length)];
-      }
+      if (othelloDiff === "easy") return aiMoves[Math.floor(Math.random() * aiMoves.length)];
       if (othelloDiff === "normal") {
-        // 普通：たくさん取れる場所を優先
         aiMoves.sort((a, b) => b.flips.length - a.flips.length);
         return aiMoves[0];
       }
-      // 強い：重み付けマップ（角や辺を重視＋危険マス回避）
-      aiMoves.sort((a, b) => {
-        const scoreA = WEIGHTS[a.r][a.c] + a.flips.length * 2;
-        const scoreB = WEIGHTS[b.r][b.c] + b.flips.length * 2;
-        return scoreB - scoreA;
-      });
+      aiMoves.sort((a, b) => (WEIGHTS[b.r][b.c] + b.flips.length * 2) - (WEIGHTS[a.r][a.c] + a.flips.length * 2));
       return aiMoves[0];
     }
 
     function checkNextTurn() {
-      const pMoves = getValidMoves(1);
-      const aiMoves = getValidMoves(2);
-
+      const pMoves = getValidMoves(1), aiMoves = getValidMoves(2);
       if (pMoves.length === 0 && aiMoves.length === 0) {
-        const b = Number(blackScoreEl.textContent);
-        const w = Number(whiteScoreEl.textContent);
-        turnEl.style.color = "#fbbf24";
+        const b = Number(blackScoreEl.textContent), w = Number(whiteScoreEl.textContent);
+        turnEl.style.color = "#d97706";
         turnEl.textContent = b > w ? "🎉 あなたの勝ち！" : b < w ? "AIの勝ち！" : "引き分け！";
         return;
       }
-
       if (!isPlayerTurn) {
         if (aiMoves.length === 0) {
           turnEl.textContent = "AIはパス！あなたの番";
-          isPlayerTurn = true;
-          renderOthello([]);
-          return;
+          isPlayerTurn = true; renderOthello([]); return;
         }
-        turnEl.textContent = "AIが思考中...";
-        turnEl.style.color = "#aaaaaa";
+        turnEl.textContent = "AIが思考中..."; turnEl.style.color = "#666666";
         setTimeout(() => {
           const choice = chooseAiMove(aiMoves);
           board[choice.r][choice.c] = 2;
           choice.flips.forEach(([fr, fc]) => board[fr][fc] = 2);
           renderOthello(choice.flips);
-
-          const waitTime = Math.max(450, choice.flips.length * 60 + 250);
           setTimeout(() => {
-            if (getValidMoves(1).length === 0) {
-              isPlayerTurn = false;
-              checkNextTurn();
-            } else {
-              isPlayerTurn = true;
-              turnEl.textContent = "あなたの番（黒）";
-              turnEl.style.color = "#6ee7b7";
-              renderOthello([]);
-            }
-          }, waitTime);
+            if (getValidMoves(1).length === 0) { isPlayerTurn = false; checkNextTurn(); }
+            else { isPlayerTurn = true; turnEl.textContent = "あなたの番（黒）"; turnEl.style.color = "#059669"; renderOthello([]); }
+          }, Math.max(450, choice.flips.length * 60 + 250));
         }, 350);
       }
     }
     initOthello();
 
-    // ==========================================
-    // ③ シューティングゲーム（残機3つ・撃つほど難易度上昇）
-    // ==========================================
+    // ③ シューティング
     const shtCanvas = document.getElementById("shtCanvas");
     const shtCtx = shtCanvas.getContext("2d");
     const shtOverlay = document.getElementById("sht-overlay");
@@ -678,32 +520,17 @@
     const shtLivesEl = document.getElementById("sht-lives");
 
     let shtBest = Number(localStorage.getItem("game_sht_best") || 0);
-    let shtRunning = false;
-    let shtScore = 0;
-    let shtKills = 0;
-    let shtLives = 3;
-    let shtFrame = 0;
-    let invincibleTimer = 0;
-    let ship = { x: 210, y: 335 };
-    let bullets = [];
-    let enemies = [];
+    let shtRunning = false, shtScore = 0, shtKills = 0, shtLives = 3, shtFrame = 0, invincibleTimer = 0;
+    let ship = { x: 210, y: 335 }, bullets = [], enemies = [];
 
     function updateLivesDisplay() {
       shtLivesEl.textContent = "❤️".repeat(Math.max(0, shtLives)) + "🖤".repeat(Math.max(0, 3 - shtLives));
     }
 
     function startShooter() {
-      shtRunning = true;
-      shtScore = 0;
-      shtKills = 0;
-      shtLives = 3;
-      shtFrame = 0;
-      invincibleTimer = 0;
-      ship.x = 210;
-      bullets = [];
-      enemies = [];
-      shtScoreEl.textContent = "0";
-      shtLvEl.textContent = "1";
+      shtRunning = true; shtScore = 0; shtKills = 0; shtLives = 3; shtFrame = 0; invincibleTimer = 0;
+      ship.x = 210; bullets = []; enemies = [];
+      shtScoreEl.textContent = "0"; shtLvEl.textContent = "1";
       updateLivesDisplay();
       shtOverlay.classList.add("hidden");
       shooterLoop();
@@ -712,12 +539,11 @@
     function loseLife() {
       shtLives--;
       updateLivesDisplay();
-      invincibleTimer = 60; // 1秒間の無敵時間
+      invincibleTimer = 60;
       if (shtLives <= 0) {
         shtRunning = false;
         if (shtScore > shtBest) {
-          shtBest = shtScore;
-          localStorage.setItem("game_sht_best", shtBest);
+          shtBest = shtScore; localStorage.setItem("game_sht_best", shtBest);
           document.getElementById("sht-title").textContent = "🎉 NEW RECORD!";
         } else {
           document.getElementById("sht-title").textContent = "💥 GAME OVER";
@@ -731,17 +557,14 @@
     function moveShip(clientX) {
       if (!shtRunning) return;
       const rect = shtCanvas.getBoundingClientRect();
-      const scaleX = shtCanvas.width / rect.width;
-      const x = (clientX - rect.left) * scaleX;
-      ship.x = Math.max(20, Math.min(shtCanvas.width - 20, x));
+      ship.x = Math.max(20, Math.min(shtCanvas.width - 20, (clientX - rect.left) * (shtCanvas.width / rect.width)));
     }
     shtBox.addEventListener("pointermove", (e) => moveShip(e.clientX));
     shtBox.addEventListener("pointerdown", (e) => moveShip(e.clientX));
 
     window.addEventListener("keydown", (e) => {
       if (currentTab === "ice" && e.code === "Space") {
-        e.preventDefault();
-        if (iceRunning) dropCream(); else startIceGame();
+        e.preventDefault(); if (iceRunning) dropCream(); else startIceGame();
       }
       if (currentTab === "shooter" && shtRunning) {
         if (e.key === "ArrowLeft") ship.x = Math.max(20, ship.x - 24);
@@ -755,51 +578,36 @@
       if (invincibleTimer > 0) invincibleTimer--;
       shtCtx.clearRect(0, 0, shtCanvas.width, shtCanvas.height);
 
-      // 撃破数（shtKills）に応じてレベル＆難易度が上昇
       const level = 1 + Math.floor(shtKills / 5);
       shtLvEl.textContent = level;
 
-      // 自機の連射（レベルが上がると少し連射も速くなる）
-      const fireInterval = Math.max(6, 11 - Math.floor(level / 3));
-      if (shtFrame % fireInterval === 0) {
+      if (shtFrame % Math.max(6, 11 - Math.floor(level / 3)) === 0) {
         bullets.push({ x: ship.x, y: ship.y - 16 });
       }
 
-      // 敵ボールの出現頻度（撃破数が多いほど高頻度で落ちてくる）
-      const spawnRate = Math.max(14, 46 - shtKills * 1.1);
-      if (shtFrame % Math.floor(spawnRate) === 0) {
-        // レベルが上がると2発必要な硬い黄色ボールも混ざる
+      if (shtFrame % Math.floor(Math.max(14, 46 - shtKills * 1.1)) === 0) {
         const isHard = level >= 3 && Math.random() < Math.min(0.5, level * 0.08);
         enemies.push({
-          x: 24 + Math.random() * (shtCanvas.width - 48),
-          y: -20,
-          r: isHard ? 19 : 14,
-          hp: isHard ? 2 : 1,
+          x: 24 + Math.random() * (shtCanvas.width - 48), y: -20,
+          r: isHard ? 19 : 14, hp: isHard ? 2 : 1,
           vy: 2.0 + Math.min(4.8, shtKills * 0.08) + Math.random() * 0.8
         });
       }
 
-      // デッドライン（ここまでボールを落とすと残機減少）の描画
       shtCtx.strokeStyle = "rgba(248, 113, 113, 0.35)";
       shtCtx.setLineDash([6, 6]);
-      shtCtx.beginPath();
-      shtCtx.moveTo(0, shtCanvas.height - 6);
-      shtCtx.lineTo(shtCanvas.width, shtCanvas.height - 6);
-      shtCtx.stroke();
+      shtCtx.beginPath(); shtCtx.moveTo(0, shtCanvas.height - 6); shtCtx.lineTo(shtCanvas.width, shtCanvas.height - 6); shtCtx.stroke();
       shtCtx.setLineDash([]);
 
-      // 自機描画（無敵中は点滅）
       if (invincibleTimer === 0 || Math.floor(invincibleTimer / 4) % 2 === 0) {
         shtCtx.fillStyle = "#ffffff";
         shtCtx.beginPath();
         shtCtx.moveTo(ship.x, ship.y - 16);
         shtCtx.lineTo(ship.x - 14, ship.y + 14);
         shtCtx.lineTo(ship.x + 14, ship.y + 14);
-        shtCtx.closePath();
-        shtCtx.fill();
+        shtCtx.closePath(); shtCtx.fill();
       }
 
-      // 弾の移動・描画
       shtCtx.fillStyle = "#60a5fa";
       for (let i = bullets.length - 1; i >= 0; i--) {
         bullets[i].y -= 9;
@@ -807,55 +615,28 @@
         if (bullets[i].y < -10) bullets.splice(i, 1);
       }
 
-      // 敵ボールの移動・判定
       for (let i = enemies.length - 1; i >= 0; i--) {
         const en = enemies[i];
         en.y += en.vy;
-
-        // HPが2なら黄色、1なら赤色
         shtCtx.fillStyle = en.hp >= 2 ? "#fbbf24" : "#f87171";
-        shtCtx.beginPath();
-        shtCtx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
-        shtCtx.fill();
+        shtCtx.beginPath(); shtCtx.arc(en.x, en.y, en.r, 0, Math.PI * 2); shtCtx.fill();
 
-        // 弾とのヒット判定
         let destroyed = false;
         for (let j = bullets.length - 1; j >= 0; j--) {
-          const dx = bullets[j].x - en.x;
-          const dy = bullets[j].y - en.y;
-          if (Math.hypot(dx, dy) < en.r + 6) {
-            bullets.splice(j, 1);
-            en.hp--;
-            if (en.hp <= 0) {
-              destroyed = true;
-              shtKills++;
-              shtScore += 50 * level;
-              shtScoreEl.textContent = shtScore;
-            }
+          if (Math.hypot(bullets[j].x - en.x, bullets[j].y - en.y) < en.r + 6) {
+            bullets.splice(j, 1); en.hp--;
+            if (en.hp <= 0) { destroyed = true; shtKills++; shtScore += 50 * level; shtScoreEl.textContent = shtScore; }
             break;
           }
         }
-        if (destroyed) {
-          enemies.splice(i, 1);
-          continue;
-        }
-
-        // 自機との直接衝突判定
+        if (destroyed) { enemies.splice(i, 1); continue; }
         if (invincibleTimer === 0 && Math.hypot(ship.x - en.x, ship.y - en.y) < en.r + 10) {
-          enemies.splice(i, 1);
-          loseLife();
-          if (!shtRunning) return;
-          continue;
+          enemies.splice(i, 1); loseLife(); if (!shtRunning) return; continue;
         }
-
-        // 画面一番下までボールを落とした場合 → 残機を1つ減らす
         if (en.y - en.r > shtCanvas.height) {
-          enemies.splice(i, 1);
-          loseLife();
-          if (!shtRunning) return;
+          enemies.splice(i, 1); loseLife(); if (!shtRunning) return;
         }
       }
-
       requestAnimationFrame(shooterLoop);
     }
   </script>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>みんなのチャット - My Site</title>
+  <title>みんなの掲示板 - My Site</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -51,82 +51,163 @@
       width: 100%;
       max-width: 960px;
       flex: 1;
-      min-height: 520px;
+      min-height: 540px;
       border: 2.5px solid #ffffff;
-      border-radius: 130px;
+      border-radius: 90px;
       background-color: #0a0a0a;
-      padding: 52px 64px;
+      padding: 44px 56px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .chat-header-title { font-size: 0.9rem; color: #888888; text-align: center; margin-bottom: 16px; }
-    .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 6px; }
-    .msg { max-width: 80%; line-height: 1.6; font-size: 0.95rem; white-space: pre-wrap; word-break: break-word; }
-    .msg.user {
-      align-self: flex-end;
-      background-color: #ffffff;
-      color: #000000;
-      padding: 11px 18px;
-      border-radius: 22px 22px 4px 22px;
-      font-weight: 500;
-    }
-    .msg.other {
-      align-self: flex-start;
-      background-color: #181818;
-      color: #f2f2f2;
-      border: 1px solid #333333;
-      padding: 12px 20px;
-      border-radius: 22px 22px 22px 4px;
-    }
-    .msg-sender { font-size: 0.75rem; color: #888888; margin-bottom: 4px; display: block; }
 
-    .public-chat-form {
+    /* 掲示板ヘッダー（スレッドタイトル＆更新ボタン） */
+    .bbs-header {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #333333;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+    .bbs-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .bbs-count {
+      font-size: 0.85rem;
+      color: #999999;
+      margin-left: 8px;
+      font-weight: normal;
+    }
+    .reload-btn {
+      background: #1a1a1a;
+      color: #ffffff;
+      border: 1px solid #444444;
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .reload-btn:hover { background: #333333; }
+
+    /* レス一覧エリア */
+    .thread-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-right: 8px;
+      margin-bottom: 16px;
+    }
+
+    /* 1つ1つの書き込み（レス） */
+    .post-item {
+      border-bottom: 1px dashed #262626;
+      padding-bottom: 14px;
+    }
+    .post-meta {
+      font-size: 0.82rem;
+      color: #aaaaaa;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid #222222;
+    }
+    .post-num {
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .post-num:hover { text-decoration: underline; }
+    .post-name {
+      font-weight: 700;
+      color: #6ee7b7; /* 掲示板らしい名前カラー */
+    }
+    .post-name.admin {
+      color: #fbbf24;
+    }
+    .post-date, .post-id {
+      color: #777777;
+      font-size: 0.78rem;
+    }
+    .post-body {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #f0f0f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-left: 12px;
+    }
+    .anchor {
+      color: #60a5fa;
+      font-weight: bold;
+    }
+
+    /* 書き込みフォーム */
+    .bbs-form {
+      background-color: #121212;
+      border: 1px solid #333333;
+      border-radius: 24px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bbs-form-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
     }
     .name-input {
-      width: 110px;
-      background: #141414;
+      flex: 1;
+      max-width: 240px;
+      background: #080808;
       border: 1px solid #333333;
       border-radius: 9999px;
       color: #ffffff;
-      padding: 10px 16px;
+      padding: 7px 14px;
       font-size: 0.85rem;
       outline: none;
     }
-    .public-msg-input {
-      flex: 1;
-      background: #141414;
-      border: 1px solid #333333;
-      border-radius: 9999px;
-      color: #ffffff;
-      padding: 10px 18px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-    .send-btn {
+    .submit-btn {
       background-color: #ffffff;
       color: #000000;
       border: none;
       border-radius: 9999px;
-      padding: 10px 20px;
+      padding: 7px 20px;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
+      margin-left: auto;
     }
-    .send-btn:hover { opacity: 0.85; }
+    .submit-btn:hover { opacity: 0.85; }
+    .body-textarea {
+      width: 100%;
+      height: 68px;
+      background: #080808;
+      border: 1px solid #333333;
+      border-radius: 14px;
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+    }
+    .body-textarea:focus, .name-input:focus {
+      border-color: #ffffff;
+    }
 
     @media (max-width: 640px) {
       .white-top-pill { padding: 0 10px 0 16px; height: 48px; }
       .site-logo { font-size: 0.9rem; }
       .nav-link { padding: 6px 10px; font-size: 0.78rem; }
-      .main-oval-area { border-radius: 60px; padding: 34px 24px; min-height: 440px; }
-      .name-input { width: 85px; padding: 8px 12px; }
+      .main-oval-area { border-radius: 48px; padding: 28px 20px; min-height: 460px; }
     }
   </style>
 </head>
@@ -142,39 +223,115 @@
   </nav>
 
   <main class="main-oval-area">
-    <div class="chat-header-title">みんなのチャットルーム</div>
-    <div class="chat-log" id="public-chat-box">
-      <div class="msg other">
-        <span class="msg-sender">管理人</span>
-        チャットルームへようこそ！自由に書き込んでください。
+    <div class="bbs-header">
+      <div>
+        <span class="bbs-title">【雑談】みんなの掲示板スレッド</span>
+        <span class="bbs-count" id="post-count">(0)</span>
       </div>
+      <button class="reload-btn" onclick="loadPosts()">↻ 新着更新</button>
     </div>
-    <form class="public-chat-form" id="public-form">
-      <input type="text" class="name-input" id="public-name" placeholder="名前" value="ゲスト" required />
-      <input type="text" class="public-msg-input" id="public-input" placeholder="メッセージを入力..." autocomplete="off" required />
-      <button type="submit" class="send-btn">投稿</button>
+
+    <div class="thread-list" id="thread-list">
+      <div style="color:#777; text-align:center; margin:auto;">読み込み中...</div>
+    </div>
+
+    <form class="bbs-form" id="bbs-form">
+      <div class="bbs-form-top">
+        <input type="text" class="name-input" id="bbs-name" placeholder="名前（省略可：名無しさん）" />
+        <button type="submit" class="submit-btn" id="submit-btn">書き込む</button>
+      </div>
+      <textarea class="body-textarea" id="bbs-body" placeholder="コメント内容を入力...（レス番号をクリックすると >>1 のように返信できます）" required></textarea>
     </form>
   </main>
 
   <script>
-    const publicChatBox = document.getElementById("public-chat-box");
-    const publicForm = document.getElementById("public-form");
-    const publicName = document.getElementById("public-name");
-    const publicInput = document.getElementById("public-input");
+    const threadList = document.getElementById("thread-list");
+    const postCount = document.getElementById("post-count");
+    const bbsForm = document.getElementById("bbs-form");
+    const bbsName = document.getElementById("bbs-name");
+    const bbsBody = document.getElementById("bbs-body");
+    const submitBtn = document.getElementById("submit-btn");
 
-    publicForm.addEventListener("submit", (e) => {
+    // HTMLエスケープ＋ >>1 のアンカーを色付けする処理
+    function formatBody(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(/(&gt;&gt;\d+)/g, '<span class="anchor">$1</span>');
+    }
+
+    // レス番号をクリックしたら入力欄に >>番号 を挿入する
+    function replyTo(num) {
+      bbsBody.value += `>>${num}\n`;
+      bbsBody.focus();
+    }
+
+    // 投稿一覧をサーバーから取得して表示
+    async function loadPosts() {
+      try {
+        const res = await fetch("/api/bbs");
+        const posts = await res.json();
+        renderPosts(posts);
+      } catch (e) {
+        threadList.innerHTML = '<div style="color:#f87171; text-align:center;">掲示板データの読み込みに失敗しました。</div>';
+      }
+    }
+
+    function renderPosts(posts) {
+      postCount.textContent = `(${posts.length})`;
+      threadList.innerHTML = "";
+
+      posts.forEach((post, index) => {
+        const num = index + 1;
+        const item = document.createElement("div");
+        item.className = "post-item";
+        const isAdmin = post.name === "管理人";
+
+        item.innerHTML = `
+          <div class="post-meta">
+            <span class="post-num" onclick="replyTo(${num})" title="このレスに返信">${num} :</span>
+            <span class="post-name ${isAdmin ? 'admin' : ''}">${post.name}</span>
+            <span class="post-date">${post.date}</span>
+            <span class="post-id">ID:${post.id}</span>
+          </div>
+          <div class="post-body">${formatBody(post.body)}</div>
+        `;
+        threadList.appendChild(item);
+      });
+
+      threadList.scrollTop = threadList.scrollHeight;
+    }
+
+    // 新規書き込み送信
+    bbsForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = publicName.value.trim() || "ゲスト";
-      const text = publicInput.value.trim();
-      if (!text) return;
+      const body = bbsBody.value.trim();
+      if (!body) return;
 
-      const div = document.createElement("div");
-      div.className = "msg user";
-      div.innerHTML = `<span class="msg-sender" style="color:#555;">${name}</span>${text}`;
-      publicChatBox.appendChild(div);
-      publicChatBox.scrollTop = publicChatBox.scrollHeight;
-      publicInput.value = "";
+      const name = bbsName.value.trim() || "名無しさん";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "送信中...";
+
+      try {
+        const res = await fetch("/api/bbs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, body })
+        });
+        const posts = await res.json();
+        renderPosts(posts);
+        bbsBody.value = "";
+      } catch (e) {
+        alert("書き込みに失敗しました。");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "書き込む";
+      }
     });
+
+    // 初回読み込み
+    loadPosts();
   </script>
 
 </body>

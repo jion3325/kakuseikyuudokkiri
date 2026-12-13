@@ -13,21 +13,21 @@
       gap: 16px;
       user-select: none;
       -webkit-user-select: none;
+      overflow-y: auto;
     }
     .game-selector {
       display: flex;
       gap: 6px;
-      background-color: #f1f3f5;
+      background-color: #e2e8f0;
       padding: 6px;
       border-radius: 9999px;
-      border: 1px solid #e5e7eb;
       flex-wrap: wrap;
       justify-content: center;
     }
     .g-tab {
       background: transparent;
       border: none;
-      color: #666666;
+      color: #475569;
       font-size: 0.85rem;
       font-weight: 700;
       padding: 8px 18px;
@@ -35,9 +35,9 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-    .g-tab:hover { color: #111111; }
+    .g-tab:hover { color: #0f172a; }
     .g-tab.active {
-      background-color: #111111;
+      background-color: var(--bar-bg);
       color: #ffffff;
     }
 
@@ -60,19 +60,18 @@
       padding: 0 8px;
       font-size: 0.9rem;
       font-weight: 700;
-      color: #111111;
+      color: #0f172a;
     }
-    .status-bar span { color: #777777; font-weight: normal; margin-right: 4px; }
+    .status-bar span { color: #64748b; font-weight: normal; margin-right: 4px; }
 
-    /* ゲーム画面内は視認性重視でダークキャンバス */
     .canvas-box {
       position: relative;
       width: 100%;
       max-width: 420px;
-      height: 380px;
-      border: 2px solid #111111;
+      height: 360px;
+      border: 2px solid var(--bar-bg);
       border-radius: 32px;
-      background-color: #111111;
+      background-color: #0f172a;
       overflow: hidden;
       cursor: pointer;
       touch-action: none;
@@ -82,23 +81,50 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(17, 17, 17, 0.86);
+      background: rgba(15, 23, 42, 0.88);
       color: #ffffff;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      gap: 14px;
+      gap: 12px;
       padding: 20px;
     }
     .overlay.hidden { display: none; }
-    .overlay h2 { font-size: 1.4rem; }
-    .overlay p { font-size: 0.85rem; color: #cccccc; line-height: 1.6; }
+    .overlay h2 { font-size: 1.35rem; }
+    .overlay p { font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; }
+
+    .rank-submit-box {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .rank-submit-box.hidden { display: none; }
+    .rank-name-input {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 9999px;
+      color: #ffffff;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      width: 140px;
+      outline: none;
+    }
+    .rank-save-btn {
+      background: #3b82f6;
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .game-start-btn {
       background-color: #ffffff;
-      color: #111111;
+      color: #0f172a;
       border: none;
       border-radius: 9999px;
       padding: 10px 26px;
@@ -107,17 +133,58 @@
       cursor: pointer;
     }
 
+    /* 世界ランキングボード */
+    .ranking-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 14px 18px;
+      margin-top: 4px;
+    }
+    .ranking-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ranking-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+    }
+    .ranking-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .ranking-row.top1 { background: #fef9c3; font-weight: 800; }
+    .ranking-row.top2 { background: #f1f5f9; font-weight: 700; }
+    .ranking-row.top3 { background: #ffedd5; font-weight: 700; }
+
+    /* オセロ */
     .diff-selector {
       display: flex;
       gap: 6px;
       align-items: center;
       font-size: 0.8rem;
-      color: #555555;
+      color: #475569;
     }
     .diff-btn {
-      background: #f1f3f5;
-      color: #555555;
-      border: 1px solid #d1d5db;
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
       border-radius: 9999px;
       padding: 4px 12px;
       font-size: 0.78rem;
@@ -125,18 +192,16 @@
       cursor: pointer;
     }
     .diff-btn.active {
-      background: #111111;
+      background: var(--bar-bg);
       color: #ffffff;
-      border-color: #111111;
     }
-
     .othello-board {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       width: 340px;
       height: 340px;
       background-color: #14532d;
-      border: 3px solid #111111;
+      border: 3px solid var(--bar-bg);
       border-radius: 18px;
       padding: 4px;
       gap: 2px;
@@ -150,32 +215,22 @@
       cursor: pointer;
     }
     .cell:hover { background-color: #15803d; }
-    .disc {
-      width: 80%;
-      height: 80%;
-      border-radius: 50%;
-      transition: background-color 0.15s;
-    }
-    .disc.black { background-color: #0a0a0a; border: 1.5px solid #444444; box-shadow: 0 2px 4px rgba(0,0,0,0.6); }
-    .disc.white { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+    .disc { width: 80%; height: 80%; border-radius: 50%; transition: background-color 0.15s; }
+    .disc.black { background-color: #0a0a0a; border: 1.5px solid #444444; }
+    .disc.white { background-color: #ffffff; }
     .disc.flip-anim { animation: flipDisc 0.42s ease-in-out; }
     @keyframes flipDisc {
       0% { transform: scale(1) rotateY(0deg); }
       50% { transform: scale(1.18) rotateY(90deg); }
       100% { transform: scale(1) rotateY(180deg); }
     }
-    .valid-dot {
-      width: 24%;
-      height: 24%;
-      border-radius: 50%;
-      background-color: rgba(255, 255, 255, 0.45);
-    }
-    .hint-text { font-size: 0.82rem; color: #666666; text-align: center; }
+    .valid-dot { width: 24%; height: 24%; border-radius: 50%; background-color: rgba(255, 255, 255, 0.45); }
+    .hint-text { font-size: 0.8rem; color: #64748b; text-align: center; }
 
     @media (max-width: 640px) {
       .g-tab { padding: 6px 12px; font-size: 0.78rem; }
       .othello-board { width: 300px; height: 300px; }
-      .canvas-box { height: 340px; }
+      .canvas-box { height: 320px; }
     }
   </style>
 </head>
@@ -202,17 +257,27 @@
     <section id="panel-ice" class="game-panel active">
       <div class="status-bar">
         <div><span>高さ</span><b id="ice-height">0.00 km</b></div>
-        <div><span>BEST</span><b id="ice-best">0.00 km</b></div>
+        <div><span>自己ベスト</span><b id="ice-best">0.00 km</b></div>
       </div>
       <div class="canvas-box" id="ice-box">
-        <canvas id="iceCanvas" width="420" height="380"></canvas>
+        <canvas id="iceCanvas" width="420" height="360"></canvas>
         <div class="overlay" id="ice-overlay">
           <h2 id="ice-title">🍦 ソフトクリーム巻き</h2>
-          <p id="ice-desc">タイミングよくタップしてクリームを積み上げよう！<br>高く巻くほど距離が伸びて何kmも高く成長します。</p>
+          <p id="ice-desc">タイミングよくタップしてクリームを積み上げよう！</p>
+          <div class="rank-submit-box hidden" id="ice-rank-form">
+            <input type="text" class="rank-name-input" id="ice-player-name" placeholder="プレイヤー名" maxlength="14" />
+            <button class="rank-save-btn" onclick="submitScore('ice')">世界ランクに登録</button>
+          </div>
           <button class="game-start-btn" onclick="startIceGame()">巻き始める</button>
         </div>
       </div>
-      <div class="hint-text">画面タップ / クリック / スペースキーでクリームを落とす</div>
+      <div class="ranking-card">
+        <div class="ranking-title">
+          <span>🏆 世界ランキング（高さ勝負）</span>
+          <button class="ghost-btn" style="padding:2px 8px; font-size:0.7rem;" onclick="loadRanking('ice')">更新</button>
+        </div>
+        <ul class="ranking-list" id="ice-rank-list"><li>読み込み中...</li></ul>
+      </div>
     </section>
 
     <!-- ② オセロ -->
@@ -238,14 +303,24 @@
         <div id="sht-lives" style="letter-spacing:2px;">❤️❤️❤️</div>
       </div>
       <div class="canvas-box" id="sht-box">
-        <canvas id="shtCanvas" width="420" height="380"></canvas>
+        <canvas id="shtCanvas" width="420" height="360"></canvas>
         <div class="overlay" id="sht-overlay">
           <h2 id="sht-title">🚀 SPACE SHOOTER</h2>
-          <p id="sht-desc">敵を撃ち落とすほど難易度がアップ！<br>敵ボールを下に落とすかぶつかると残機（❤️×3）が減ります。</p>
+          <p id="sht-desc">敵ボールを下に落とさないように撃ち落とそう！</p>
+          <div class="rank-submit-box hidden" id="sht-rank-form">
+            <input type="text" class="rank-name-input" id="sht-player-name" placeholder="プレイヤー名" maxlength="14" />
+            <button class="rank-save-btn" onclick="submitScore('shooter')">世界ランクに登録</button>
+          </div>
           <button class="game-start-btn" onclick="startShooter()">出撃する</button>
         </div>
       </div>
-      <div class="hint-text">指やマウスで左右移動（ボールを下に落とさないように撃破！）</div>
+      <div class="ranking-card">
+        <div class="ranking-title">
+          <span>🏆 世界ランキング（ハイスコア）</span>
+          <button class="ghost-btn" style="padding:2px 8px; font-size:0.7rem;" onclick="loadRanking('shooter')">更新</button>
+        </div>
+        <ul class="ranking-list" id="sht-rank-list"><li>読み込み中...</li></ul>
+      </div>
     </section>
   </main>
 
@@ -258,9 +333,58 @@
       });
       document.querySelectorAll(".game-panel").forEach(p => p.classList.remove("active"));
       document.getElementById(`panel-${name}`).classList.add("active");
+      if (name === "ice" || name === "shooter") loadRanking(name);
     }
 
+    // --- 世界ランキング共通処理 ---
+    let lastIceScore = 0;
+    let lastShtScore = 0;
+
+    async function loadRanking(game) {
+      const listEl = document.getElementById(game === "ice" ? "ice-rank-list" : "sht-rank-list");
+      try {
+        const res = await fetch(`/api/ranking?game=${game}`);
+        const data = await res.json();
+        if (!data.length) {
+          listEl.innerHTML = '<li style="color:#64748b; text-align:center;">まだ記録がありません。1位を狙おう！</li>';
+          return;
+        }
+        listEl.innerHTML = data.map((item, idx) => {
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}位`;
+          const cls = idx === 0 ? "top1" : idx === 1 ? "top2" : idx === 2 ? "top3" : "";
+          const scoreText = game === "ice" ? `${Number(item.score).toFixed(2)} km` : `${item.score} pts`;
+          return `<li class="ranking-row ${cls}"><span>${medal} ${item.name}</span><span>${scoreText}</span></li>`;
+        }).join("");
+      } catch {
+        listEl.innerHTML = '<li style="color:#e11d48;">ランキング取得失敗</li>';
+      }
+    }
+
+    async function submitScore(game) {
+      const nameInput = document.getElementById(game === "ice" ? "ice-player-name" : "sht-player-name");
+      const formBox = document.getElementById(game === "ice" ? "ice-rank-form" : "sht-rank-form");
+      const score = game === "ice" ? lastIceScore : lastShtScore;
+      const name = nameInput.value.trim() || "名無しプレイヤー";
+
+      localStorage.setItem("my_game_player_name", name);
+      formBox.classList.add("hidden");
+
+      await fetch("/api/ranking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ game, name, score })
+      });
+      loadRanking(game);
+    }
+
+    // 前回入力した名前を自動セット
+    const savedPlayerName = localStorage.getItem("my_game_player_name") || "";
+    document.getElementById("ice-player-name").value = savedPlayerName;
+    document.getElementById("sht-player-name").value = savedPlayerName;
+
+    // ==========================================
     // ① ソフトクリーム巻き
+    // ==========================================
     const iceCanvas = document.getElementById("iceCanvas");
     const iceCtx = iceCanvas.getContext("2d");
     const iceOverlay = document.getElementById("ice-overlay");
@@ -276,7 +400,8 @@
       iceRunning = true; iceKm = 0; iceSpeed = 3.2;
       iceHeightEl.textContent = "0.00 km";
       iceOverlay.classList.add("hidden");
-      iceLayers = [{ x: 130, w: 160, y: 300, h: 24, color: "#fff8e7" }];
+      document.getElementById("ice-rank-form").classList.add("hidden");
+      iceLayers = [{ x: 130, w: 160, y: 280, h: 24, color: "#fff8e7" }];
       spawnNextCream();
       iceLoop();
     }
@@ -298,15 +423,17 @@
 
       if (overlap <= 4) {
         iceRunning = false;
+        lastIceScore = Number(iceKm.toFixed(2));
         if (iceKm > iceBest) {
           iceBest = iceKm;
           localStorage.setItem("game_ice_best", iceBest);
           iceBestEl.textContent = iceBest.toFixed(2) + " km";
-          document.getElementById("ice-title").textContent = "🎉 新記録達成！";
+          document.getElementById("ice-title").textContent = "🎉 自己ベスト更新！";
         } else {
           document.getElementById("ice-title").textContent = "🍦 崩れちゃった！";
         }
         document.getElementById("ice-desc").innerHTML = `記録: <b>${iceKm.toFixed(2)} km</b>（${iceLayers.length - 1}段巻き）`;
+        if (lastIceScore > 0) document.getElementById("ice-rank-form").classList.remove("hidden");
         iceOverlay.classList.remove("hidden");
         return;
       }
@@ -319,12 +446,12 @@
       iceHeightEl.textContent = iceKm.toFixed(2) + " km";
       iceSpeed = Math.min(9.5, 3.2 + iceLayers.length * 0.22);
 
-      if (iceLayers.length > 6) iceLayers.forEach(l => l.y += 24);
+      if (iceLayers.length > 5) iceLayers.forEach(l => l.y += 24);
       spawnNextCream();
     }
 
     document.getElementById("ice-box").addEventListener("pointerdown", (e) => {
-      if (e.target.tagName === "BUTTON") return;
+      if (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT") return;
       dropCream();
     });
 
@@ -332,13 +459,13 @@
       if (!iceRunning) return;
       iceCtx.clearRect(0, 0, iceCanvas.width, iceCanvas.height);
 
-      iceCtx.strokeStyle = "#222222";
-      for (let y = 40; y < 380; y += 48) {
+      iceCtx.strokeStyle = "#1e293b";
+      for (let y = 40; y < 360; y += 48) {
         iceCtx.beginPath(); iceCtx.moveTo(0, y); iceCtx.lineTo(420, y); iceCtx.stroke();
       }
 
       const base = iceLayers[0];
-      if (base && base.y < 420) {
+      if (base && base.y < 400) {
         iceCtx.fillStyle = "#d97706";
         iceCtx.beginPath();
         iceCtx.moveTo(base.x + 10, base.y + base.h);
@@ -367,7 +494,9 @@
       requestAnimationFrame(iceLoop);
     }
 
+    // ==========================================
     // ② オセロ
+    // ==========================================
     const boardEl = document.getElementById("othello-board");
     const blackScoreEl = document.getElementById("oth-black");
     const whiteScoreEl = document.getElementById("oth-white");
@@ -496,7 +625,7 @@
           turnEl.textContent = "AIはパス！あなたの番";
           isPlayerTurn = true; renderOthello([]); return;
         }
-        turnEl.textContent = "AIが思考中..."; turnEl.style.color = "#666666";
+        turnEl.textContent = "AIが思考中..."; turnEl.style.color = "#64748b";
         setTimeout(() => {
           const choice = chooseAiMove(aiMoves);
           board[choice.r][choice.c] = 2;
@@ -511,7 +640,9 @@
     }
     initOthello();
 
+    // ==========================================
     // ③ シューティング
+    // ==========================================
     const shtCanvas = document.getElementById("shtCanvas");
     const shtCtx = shtCanvas.getContext("2d");
     const shtOverlay = document.getElementById("sht-overlay");
@@ -521,7 +652,7 @@
 
     let shtBest = Number(localStorage.getItem("game_sht_best") || 0);
     let shtRunning = false, shtScore = 0, shtKills = 0, shtLives = 3, shtFrame = 0, invincibleTimer = 0;
-    let ship = { x: 210, y: 335 }, bullets = [], enemies = [];
+    let ship = { x: 210, y: 315 }, bullets = [], enemies = [];
 
     function updateLivesDisplay() {
       shtLivesEl.textContent = "❤️".repeat(Math.max(0, shtLives)) + "🖤".repeat(Math.max(0, 3 - shtLives));
@@ -533,6 +664,7 @@
       shtScoreEl.textContent = "0"; shtLvEl.textContent = "1";
       updateLivesDisplay();
       shtOverlay.classList.add("hidden");
+      document.getElementById("sht-rank-form").classList.add("hidden");
       shooterLoop();
     }
 
@@ -542,13 +674,15 @@
       invincibleTimer = 60;
       if (shtLives <= 0) {
         shtRunning = false;
+        lastShtScore = shtScore;
         if (shtScore > shtBest) {
           shtBest = shtScore; localStorage.setItem("game_sht_best", shtBest);
-          document.getElementById("sht-title").textContent = "🎉 NEW RECORD!";
+          document.getElementById("sht-title").textContent = "🎉 自己ベスト更新！";
         } else {
           document.getElementById("sht-title").textContent = "💥 GAME OVER";
         }
-        document.getElementById("sht-desc").innerHTML = `撃破数: <b>${shtKills}</b> / スコア: <b>${shtScore}</b><br>ハイスコア: <b>${shtBest}</b>`;
+        document.getElementById("sht-desc").innerHTML = `撃破数: <b>${shtKills}</b> / スコア: <b>${shtScore}</b>`;
+        if (lastShtScore > 0) document.getElementById("sht-rank-form").classList.remove("hidden");
         shtOverlay.classList.remove("hidden");
       }
     }
@@ -560,9 +694,13 @@
       ship.x = Math.max(20, Math.min(shtCanvas.width - 20, (clientX - rect.left) * (shtCanvas.width / rect.width)));
     }
     shtBox.addEventListener("pointermove", (e) => moveShip(e.clientX));
-    shtBox.addEventListener("pointerdown", (e) => moveShip(e.clientX));
+    shtBox.addEventListener("pointerdown", (e) => {
+      if (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT") return;
+      moveShip(e.clientX);
+    });
 
     window.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
       if (currentTab === "ice" && e.code === "Space") {
         e.preventDefault(); if (iceRunning) dropCream(); else startIceGame();
       }
@@ -639,6 +777,9 @@
       }
       requestAnimationFrame(shooterLoop);
     }
+
+    // 初期表示時にランキング読み込み
+    loadRanking("ice");
   </script>
 
 </body>

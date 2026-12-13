@@ -53,6 +53,13 @@
 
     const adminKey = localStorage.getItem("bbs_admin_key");
     if (adminKey) {
+      // 管理者モードのUI調整
+      bbsName.value = "管理者";
+      bbsName.readOnly = true;
+      bbsName.style.backgroundColor = "#fef3c7";
+      bbsName.style.borderColor = "#f59e0b";
+      bbsName.style.fontWeight = "700";
+
       const clearAllBtn = document.createElement("button");
       clearAllBtn.className = "danger-btn";
       clearAllBtn.textContent = "全消去";
@@ -121,7 +128,7 @@
         const num = index + 1;
         const item = document.createElement("div");
         item.className = "post-item";
-        const isAdmin = post.name === "管理人";
+        const isAdminPost = post.id === "admin";
         const delHtml = adminKey
           ? `<button class="del-btn" onclick="deletePost(${index})">削除</button>`
           : "";
@@ -129,7 +136,7 @@
         item.innerHTML = `
           <div class="post-meta">
             <span class="post-num" onclick="replyTo(${num})" title="このレスに返信">${num} :</span>
-            <span class="post-name ${isAdmin ? 'admin' : ''}">${post.name}</span>
+            <span class="post-name ${isAdminPost ? 'admin' : ''}">${post.name}</span>
             <span class="post-date">${post.date}</span>
             <span class="post-id">ID:${post.id}</span>
             ${delHtml}
@@ -155,10 +162,14 @@
         const res = await fetch("/api/bbs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, body })
+          body: JSON.stringify({ name, body, adminKey })
         });
-        const posts = await res.json();
-        renderPosts(posts);
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "書き込みに失敗しました。");
+          return;
+        }
+        renderPosts(data);
         bbsBody.value = "";
       } catch {
         alert("書き込みに失敗しました。");
